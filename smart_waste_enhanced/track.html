@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Track Complaint – Smart Waste System</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<link rel="stylesheet" href="style.css">
+<style>
+.search-box { background: linear-gradient(135deg, var(--green-dark), var(--green)); border-radius: 20px; padding: 40px; color: white; }
+.search-input-wrap { background: white; border-radius: 12px; padding: 6px 6px 6px 20px; display: flex; align-items: center; gap: 8px; }
+.search-input-wrap input { border: none; outline: none; flex: 1; font-size: 1.1rem; font-family: 'Syne', sans-serif; }
+.complaint-detail-card { display: none; }
+.detail-header { background: linear-gradient(135deg, var(--green-dark), var(--green)); color: white; border-radius: 16px 16px 0 0; padding: 28px 32px; }
+.detail-body { border-radius: 0 0 16px 16px; border: 1px solid #e0e8e4; border-top: none; padding: 32px; background: white; }
+.info-row { display: flex; margin-bottom: 16px; }
+.info-label { width: 160px; font-weight: 600; font-size: 0.85rem; color: var(--text-muted); flex-shrink: 0; }
+.info-value { font-size: 0.9rem; color: var(--text-dark); }
+.step-dots { display: flex; align-items: center; gap: 0; margin-top: 20px; }
+.step-dot { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 700; flex-shrink: 0; }
+.step-dot.done { background: var(--green); color: white; }
+.step-dot.active { background: var(--accent); color: white; border: 3px solid #fff0d0; box-shadow: 0 0 0 3px rgba(240,165,0,0.3); }
+.step-dot.pending { background: #e9ecef; color: #adb5bd; }
+.step-line { flex: 1; height: 3px; background: #e9ecef; }
+.step-line.done { background: var(--green); }
+.step-labels { display: flex; justify-content: space-between; margin-top: 8px; }
+.step-labels span { font-size: 0.72rem; color: var(--text-muted); text-align: center; flex: 1; }
+.step-labels span.active-lbl { color: var(--accent); font-weight: 600; }
+.my-complaints-section { display: none; }
+</style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg sws-nav sticky-top">
+  <div class="container">
+    <a class="navbar-brand sws-brand" href="index.html"><span class="brand-icon">♻</span> SmartWaste</a>
+    <button class="navbar-toggler border-0" data-bs-toggle="collapse" data-bs-target="#nav">
+      <i class="bi bi-list text-white fs-4"></i>
+    </button>
+    <div class="collapse navbar-collapse" id="nav">
+      <ul class="navbar-nav mx-auto gap-1">
+        <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+        <li class="nav-item"><a class="nav-link" href="about.html">About</a></li>
+        <li class="nav-item"><a class="nav-link" href="complaint.html">Report Issue</a></li>
+        <li class="nav-item"><a class="nav-link active" href="track.html">Track</a></li>
+        <li class="nav-item"><a class="nav-link" href="contact.html">Contact</a></li>
+      </ul>
+      <div id="navActions">
+        <a href="login.html" class="btn btn-outline-light btn-sm me-2">Login</a>
+        <a href="register.html" class="btn btn-accent btn-sm">Register</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<div class="page-hero">
+  <div class="container">
+    <span class="section-tag" style="background:rgba(255,255,255,0.15);color:rgba(255,255,255,0.9);margin-bottom:12px;display:inline-block">
+      <i class="bi bi-search me-1"></i>Complaint Tracker
+    </span>
+    <h1>Track Your Complaint</h1>
+    <p>Enter your Complaint ID to see real-time status and updates.</p>
+  </div>
+</div>
+
+<div class="container py-5">
+  <div class="row justify-content-center mb-5">
+    <div class="col-lg-8">
+      <div class="search-box">
+        <h4 class="mb-2">Enter Complaint ID</h4>
+        <p style="color:rgba(255,255,255,0.75);font-size:0.9rem;margin-bottom:20px">
+          Format: SWC followed by 5 digits (e.g. SWC10001)
+        </p>
+        <div class="search-input-wrap">
+          <i class="bi bi-search text-muted"></i>
+          <input type="text" id="searchId" placeholder="e.g. SWC10001" maxlength="12">
+          <button class="btn btn-green px-4" onclick="trackComplaint()">
+            <i class="bi bi-arrow-right-circle me-1"></i>Track
+          </button>
+        </div>
+        <div class="mt-3 d-flex flex-wrap gap-2">
+          <small style="color:rgba(255,255,255,0.7)">Try sample IDs:</small>
+          <button onclick="quickSearch('SWC10001')" class="btn btn-sm btn-outline-light py-0">SWC10001</button>
+          <button onclick="quickSearch('SWC10002')" class="btn btn-sm btn-outline-light py-0">SWC10002</button>
+          <button onclick="quickSearch('SWC10003')" class="btn btn-sm btn-outline-light py-0">SWC10003</button>
+        </div>
+      </div>
+      <div id="trackAlert" class="sws-alert mt-3"></div>
+    </div>
+  </div>
+
+  <!-- Complaint Detail -->
+  <div id="complaintDetail" class="complaint-detail-card col-lg-10 mx-auto mb-5">
+    <div class="detail-header">
+      <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+        <div>
+          <h5 class="mb-1" id="detailId">SWC10001</h5>
+          <p class="mb-0" style="color:rgba(255,255,255,0.75);font-size:0.88rem" id="detailDate">Filed on –</p>
+        </div>
+        <div id="detailStatus"></div>
+      </div>
+
+      <!-- Progress tracker -->
+      <div class="mt-4">
+        <div class="step-dots" id="stepDots"></div>
+        <div class="step-labels" id="stepLabels"></div>
+      </div>
+    </div>
+
+    <div class="detail-body">
+      <div class="row g-4">
+        <div class="col-md-6">
+          <div class="info-row"><span class="info-label">Category</span><span class="info-value" id="detailCategory">–</span></div>
+          <div class="info-row"><span class="info-label">Priority</span><span class="info-value" id="detailPriority">–</span></div>
+          <div class="info-row"><span class="info-label">Location</span><span class="info-value" id="detailLocation">–</span></div>
+          <div class="info-row"><span class="info-label">Reported By</span><span class="info-value" id="detailUser">–</span></div>
+          <div class="info-row"><span class="info-label">Last Updated</span><span class="info-value" id="detailUpdated">–</span></div>
+        </div>
+        <div class="col-md-6">
+          <p class="form-label mb-2">Description</p>
+          <p id="detailDesc" style="color:var(--text-muted);font-size:0.9rem;line-height:1.7">–</p>
+          <img id="detailImage" src="" class="img-fluid rounded-3 shadow-sm" style="max-height:180px;object-fit:cover;display:none" alt="Complaint image">
+        </div>
+      </div>
+      <div class="mt-4 pt-3 border-top d-flex gap-2 flex-wrap">
+        <a href="complaint.html" class="btn btn-outline-success btn-sm">
+          <i class="bi bi-plus-circle me-1"></i>Report Another Issue
+        </a>
+        <button onclick="document.getElementById('complaintDetail').style.display='none'" class="btn btn-outline-secondary btn-sm">
+          <i class="bi bi-search me-1"></i>Search Again
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- My Complaints (if logged in) -->
+  <div id="myComplaintsSection" class="my-complaints-section col-lg-10 mx-auto">
+    <h5 class="mb-3"><i class="bi bi-person-lines-fill me-2 text-success"></i>My Complaints</h5>
+    <div id="myComplaintsList"></div>
+  </div>
+
+  <!-- All Recent Complaints -->
+  <div class="col-lg-10 mx-auto">
+    <h5 class="mb-3 mt-4"><i class="bi bi-clock-history me-2 text-success"></i>Recent Community Complaints</h5>
+    <div class="form-card p-0 overflow-hidden">
+      <table class="table complaints-table mb-0">
+        <thead>
+          <tr>
+            <th>Complaint ID</th>
+            <th>Category</th>
+            <th>Location</th>
+            <th>Priority</th>
+            <th>Status</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody id="allComplaintsTbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<footer class="sws-footer">
+  <div class="container footer-bottom py-3">
+    <p style="margin:0">© 2026 Smart Waste System – Erode Municipal Corporation</p>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="backend.js"></script>
+<script>
+  function quickSearch(id) {
+    document.getElementById('searchId').value = id;
+    trackComplaint();
+  }
+
+  function trackComplaint() {
+    const id = document.getElementById('searchId').value.trim().toUpperCase();
+    const alertEl = document.getElementById('trackAlert');
+    if (!id) {
+      alertEl.className = 'sws-alert show alert-error-sws';
+      alertEl.innerHTML = '<i class="bi bi-x-circle me-2"></i>Please enter a Complaint ID.';
+      return;
+    }
+    const c = SWS.getComplaintById(id);
+    if (!c) {
+      alertEl.className = 'sws-alert show alert-error-sws';
+      alertEl.innerHTML = `<i class="bi bi-x-circle me-2"></i>No complaint found with ID <strong>${id}</strong>. Please check and try again.`;
+      document.getElementById('complaintDetail').style.display = 'none';
+      return;
+    }
+    alertEl.className = 'sws-alert';
+    displayComplaint(c);
+  }
+
+  function displayComplaint(c) {
+    const detail = document.getElementById('complaintDetail');
+    detail.style.display = 'block';
+    document.getElementById('detailId').textContent = c.id;
+    document.getElementById('detailDate').textContent = 'Filed on ' + SWS.formatDate(c.createdAt);
+    document.getElementById('detailStatus').innerHTML = SWS.statusBadge(c.status);
+    document.getElementById('detailCategory').textContent = c.category;
+    document.getElementById('detailPriority').innerHTML = SWS.priorityBadge(c.priority);
+    document.getElementById('detailLocation').textContent = c.location;
+    document.getElementById('detailUser').textContent = c.userName;
+    document.getElementById('detailUpdated').textContent = SWS.formatDate(c.updatedAt);
+    document.getElementById('detailDesc').textContent = c.description;
+    const img = document.getElementById('detailImage');
+    if (c.imageUrl) { img.src = c.imageUrl; img.style.display = 'block'; } else { img.style.display = 'none'; }
+    
+    // Progress steps
+    const steps = ['Submitted', 'Acknowledged', 'In Progress', 'Resolved'];
+    const statusMap = { 'Pending': 1, 'In Progress': 2, 'Resolved': 4 };
+    const activeStep = statusMap[c.status] || 1;
+    
+    const dotsEl = document.getElementById('stepDots');
+    const labelsEl = document.getElementById('stepLabels');
+    dotsEl.innerHTML = '';
+    labelsEl.innerHTML = '';
+    
+    steps.forEach((step, i) => {
+      const stepNum = i + 1;
+      let cls = stepNum < activeStep ? 'done' : stepNum === activeStep ? 'active' : 'pending';
+      dotsEl.innerHTML += `<div class="step-dot ${cls}">${cls === 'done' ? '<i class="bi bi-check"></i>' : stepNum}</div>`;
+      if (i < steps.length - 1) dotsEl.innerHTML += `<div class="step-line ${stepNum < activeStep ? 'done' : ''}"></div>`;
+      labelsEl.innerHTML += `<span class="${stepNum === activeStep ? 'active-lbl' : ''}">${step}</span>`;
+    });
+
+    detail.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function loadAllComplaints() {
+    const tbody = document.getElementById('allComplaintsTbody');
+    const complaints = SWS.getComplaints().slice(0, 10);
+    tbody.innerHTML = complaints.map(c => `
+      <tr style="cursor:pointer" onclick="quickSearch('${c.id}')">
+        <td><code style="color:var(--green);font-weight:600">${c.id}</code></td>
+        <td style="font-size:0.88rem">${c.category}</td>
+        <td style="font-size:0.85rem;color:var(--text-muted)">${c.location}</td>
+        <td>${SWS.priorityBadge(c.priority)}</td>
+        <td>${SWS.statusBadge(c.status)}</td>
+        <td style="font-size:0.82rem;color:var(--text-muted)">${SWS.formatDate(c.createdAt)}</td>
+      </tr>
+    `).join('');
+  }
+
+  window.addEventListener('load', () => {
+    const user = SWS.getUser();
+    if (user) {
+      document.getElementById('navActions').innerHTML = `
+        <span class="text-white me-2 small"><i class="bi bi-person-circle me-1"></i>${user.name}</span>
+        <button onclick="SWS.logout()" class="btn btn-outline-light btn-sm">Logout</button>
+      `;
+      const mine = SWS.getUserComplaints();
+      if (mine.length > 0) {
+        const section = document.getElementById('myComplaintsSection');
+        section.style.display = 'block';
+        document.getElementById('myComplaintsList').innerHTML = mine.map(c => `
+          <div class="form-card mb-3 p-3 d-flex justify-content-between align-items-center flex-wrap gap-2" 
+               style="cursor:pointer" onclick="quickSearch('${c.id}')">
+            <div>
+              <code style="color:var(--green);font-weight:700">${c.id}</code>
+              <span class="ms-2" style="font-size:0.88rem">${c.category}</span>
+              <small class="d-block text-muted mt-1"><i class="bi bi-geo-alt me-1"></i>${c.location}</small>
+            </div>
+            <div class="text-end">
+              ${SWS.statusBadge(c.status)}
+              <small class="d-block text-muted mt-1">${SWS.formatDate(c.createdAt)}</small>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+    loadAllComplaints();
+
+    // Auto-search if URL param
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get('id');
+    if (id) { document.getElementById('searchId').value = id; trackComplaint(); }
+  });
+
+  document.getElementById('searchId').addEventListener('keydown', e => { if (e.key === 'Enter') trackComplaint(); });
+</script>
+</body>
+</html>

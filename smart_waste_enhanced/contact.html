@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact – Smart Waste System</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <style>
+    :root {
+      --green: #1D9E75;
+      --green-dark: #0F6E56;
+      --green-light: #EAF3DE;
+      --accent: #f59e0b;
+      --navy: #0a1628;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: #f4f6f9;
+      color: #1a1a2e;
+    }
+
+    /* NAV */
+    .sws-nav {
+      background: linear-gradient(135deg, #0a1628 0%, #1D9E75 100%);
+      padding: 12px 0;
+      box-shadow: 0 2px 20px rgba(0,0,0,0.2);
+    }
+    .sws-brand {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 1.4rem;
+      color: #fff !important;
+      text-decoration: none;
+    }
+    .brand-icon { margin-right: 6px; }
+    .sws-nav .nav-link {
+      color: rgba(255,255,255,0.85) !important;
+      font-weight: 500;
+      font-size: 0.9rem;
+      padding: 6px 14px !important;
+      border-radius: 20px;
+      transition: all 0.2s;
+    }
+    .sws-nav .nav-link:hover,
+    .sws-nav .nav-link.active {
+      color: #fff !important;
+      background: rgba(255,255,255,0.15);
+    }
+    .btn-accent {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      font-weight: 600;
+    }
+    .btn-accent:hover { background: #d97706; color: #fff; }
+
+    /* PAGE HERO */
+    .page-hero {
+      background: linear-gradient(135deg, #0a1628 0%, #1D9E75 100%);
+      padding: 60px 0 50px;
+      color: #fff;
+      text-align: center;
+    }
+    .page-hero h1 {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 2.5rem;
+      margin-bottom: 10px;
+    }
+    .page-hero p {
+      font-size: 1.05rem;
+      opacity: 0.85;
+      max-width: 500px;
+      margin: 0 auto;
+    }
+    .section-tag {
+      display: inline-block;
+      background: rgba(255,255,255,0.15);
+      color: rgba(255,255,255,0.9);
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      padding: 5px 14px;
+      border-radius: 20px;
+      margin-bottom: 12px;
+    }
+
+    /* CONTACT INFO CARD */
+    .contact-info-card {
+      background: linear-gradient(160deg, #0a1628 0%, #1D9E75 100%);
+      border-radius: 16px;
+      padding: 32px 28px;
+      color: #fff;
+      height: 100%;
+    }
+    .contact-info-card h4 {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 1.15rem;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid rgba(255,255,255,0.2);
+    }
+    .contact-item {
+      display: flex;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .contact-item i {
+      font-size: 1.1rem;
+      color: var(--accent);
+      margin-top: 2px;
+      flex-shrink: 0;
+    }
+    .contact-item strong {
+      display: block;
+      font-size: 0.85rem;
+      color: rgba(255,255,255,0.7);
+      margin-bottom: 3px;
+    }
+    .contact-item p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: #fff;
+      line-height: 1.6;
+    }
+
+    /* FORM CARD */
+    .form-card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 36px 32px;
+      box-shadow: 0 4px 30px rgba(0,0,0,0.06);
+    }
+    .form-card h4 {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 1.3rem;
+      margin-bottom: 4px;
+    }
+
+    /* FORM CONTROLS */
+    .form-label {
+      font-weight: 500;
+      font-size: 0.875rem;
+      color: #444;
+      margin-bottom: 5px;
+    }
+    .form-label .req { color: #e24b4a; margin-left: 2px; }
+    .form-control, .form-select {
+      border: 1.5px solid #e0e4ea;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      transition: border 0.2s, box-shadow 0.2s;
+      background: #fafbfc;
+    }
+    .form-control:focus, .form-select:focus {
+      border-color: var(--green);
+      box-shadow: 0 0 0 3px rgba(29,158,117,0.12);
+      background: #fff;
+      outline: none;
+    }
+    .form-control.is-valid, .form-select.is-valid {
+      border-color: var(--green) !important;
+      background-image: none;
+      background: #fff;
+    }
+    .form-control.is-invalid, .form-select.is-invalid {
+      border-color: #e24b4a !important;
+      background-image: none;
+      background: #fff;
+    }
+    .field-error {
+      font-size: 0.78rem;
+      color: #a32d2d;
+      margin-top: 4px;
+      min-height: 18px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .field-success {
+      font-size: 0.78rem;
+      color: var(--green-dark);
+      margin-top: 4px;
+      min-height: 18px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* VALIDATION PROGRESS */
+    .validation-progress {
+      background: #f4f6f9;
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin-bottom: 20px;
+      border: 1px solid #e0e4ea;
+    }
+    .validation-progress .progress-label {
+      font-size: 0.8rem;
+      color: #888;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .progress { height: 6px; border-radius: 10px; background: #e0e4ea; }
+    .progress-bar {
+      background: var(--green);
+      border-radius: 10px;
+      transition: width 0.4s ease;
+    }
+    .field-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .field-chip {
+      font-size: 0.72rem;
+      padding: 3px 10px;
+      border-radius: 20px;
+      border: 1px solid #e0e4ea;
+      color: #999;
+      background: #fff;
+      transition: all 0.25s;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .field-chip.done {
+      background: var(--green-light);
+      border-color: var(--green);
+      color: var(--green-dark);
+      font-weight: 500;
+    }
+
+    /* SUBMIT BUTTON */
+    .btn-green {
+      background: var(--green);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 28px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-green:hover { background: var(--green-dark); transform: translateY(-1px); }
+    .btn-green:active { transform: scale(0.98); }
+
+    #submitWrap {
+      display: none;
+      animation: fadeSlideUp 0.35s ease;
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ALERTS */
+    .sws-alert {
+      display: none;
+      padding: 13px 16px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+    .sws-alert.show { display: flex; align-items: center; gap: 8px; }
+    .alert-success-sws { background: var(--green-light); color: var(--green-dark); border: 1px solid #97C459; }
+    .alert-error-sws   { background: #FCEBEB; color: #791F1F; border: 1px solid #F09595; }
+
+    /* FAQ */
+    .section-title {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 1.6rem;
+    }
+    .section-tag-dark {
+      display: inline-block;
+      background: var(--green-light);
+      color: var(--green-dark);
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      padding: 5px 14px;
+      border-radius: 20px;
+      margin-bottom: 10px;
+    }
+    .accordion-item { border-radius: 12px !important; overflow: hidden; border: 1.5px solid #e0e4ea !important; }
+    .accordion-button {
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: #1a1a2e;
+      background: #fff;
+    }
+    .accordion-button:not(.collapsed) {
+      background: var(--green-light);
+      color: var(--green-dark);
+      box-shadow: none;
+    }
+    .accordion-button:focus { box-shadow: none; }
+    .accordion-button::after { filter: none; }
+    .accordion-body { font-size: 0.88rem; color: #555; line-height: 1.7; }
+
+    /* FOOTER */
+    .sws-footer { background: #0a1628; color: #fff; margin-top: 60px; }
+    .footer-brand { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.3rem; }
+    .footer-desc { color: rgba(255,255,255,0.55); font-size: 0.88rem; line-height: 1.7; }
+    .footer-heading { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.85rem; letter-spacing: 1px; text-transform: uppercase; color: rgba(255,255,255,0.5); margin-bottom: 14px; }
+    .footer-links { list-style: none; padding: 0; margin: 0; }
+    .footer-links li { margin-bottom: 8px; font-size: 0.88rem; color: rgba(255,255,255,0.6); }
+    .footer-links a { color: rgba(255,255,255,0.7); text-decoration: none; transition: color 0.2s; }
+    .footer-links a:hover { color: var(--green); }
+    .footer-bottom { border-top: 1px solid rgba(255,255,255,0.08); padding: 18px 0; text-align: center; font-size: 0.82rem; color: rgba(255,255,255,0.4); }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg sws-nav sticky-top">
+  <div class="container">
+    <a class="navbar-brand sws-brand" href="index.html"><span class="brand-icon">♻</span> SmartWaste</a>
+    <button class="navbar-toggler border-0" data-bs-toggle="collapse" data-bs-target="#nav">
+      <i class="bi bi-list text-white fs-4"></i>
+    </button>
+    <div class="collapse navbar-collapse" id="nav">
+      <ul class="navbar-nav mx-auto gap-1">
+        <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+        <li class="nav-item"><a class="nav-link" href="about.html">About</a></li>
+        <li class="nav-item"><a class="nav-link" href="complaint.html">Report Issue</a></li>
+        <li class="nav-item"><a class="nav-link" href="track.html">Track</a></li>
+        <li class="nav-item"><a class="nav-link active" href="contact.html">Contact</a></li>
+      </ul>
+      <div id="navActions">
+        <a href="login.html" class="btn btn-outline-light btn-sm me-2">Login</a>
+        <a href="register.html" class="btn btn-accent btn-sm">Register</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="page-hero">
+  <div class="container">
+    <span class="section-tag">Get In Touch</span>
+    <h1>Contact Us</h1>
+    <p>We're here to help. Reach out for support, feedback, or general enquiries.</p>
+  </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="container py-5">
+  <div class="row g-4 align-items-stretch">
+
+    <!-- Contact Info -->
+    <div class="col-lg-4">
+      <div class="contact-info-card">
+        <h4><i class="bi bi-headset me-2"></i>Reach Us</h4>
+
+        <div class="contact-item">
+          <i class="bi bi-geo-alt-fill"></i>
+          <div>
+            <strong>Office Address</strong>
+            <p>Smart Waste Control Office<br>Erode Municipal Corporation<br>Perundurai, Tamil Nadu – 638052</p>
+          </div>
+        </div>
+
+        <div class="contact-item">
+          <i class="bi bi-envelope-fill"></i>
+          <div>
+            <strong>Email Support</strong>
+            <p>support@smartwaste.gov.in<br>admin@smartwaste.gov.in</p>
+          </div>
+        </div>
+
+        <div class="contact-item">
+          <i class="bi bi-telephone-fill"></i>
+          <div>
+            <strong>Phone / WhatsApp</strong>
+            <p>+91 98765 43210<br>+91 98765 43211</p>
+          </div>
+        </div>
+
+        <div class="contact-item">
+          <i class="bi bi-clock-fill"></i>
+          <div>
+            <strong>Office Hours</strong>
+            <p>Monday – Friday: 8AM – 6PM<br>Saturday: 9AM – 2PM</p>
+          </div>
+        </div>
+
+        <div class="mt-4 pt-3" style="border-top:1px solid rgba(255,255,255,0.2)">
+          <p style="font-size:0.82rem;color:rgba(255,255,255,0.7);margin-bottom:12px">For urgent issues, report directly:</p>
+          <a href="complaint.html" class="btn btn-accent btn-sm w-100">
+            <i class="bi bi-megaphone me-2"></i>Submit a Complaint
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Contact Form -->
+    <div class="col-lg-8">
+      <div class="form-card h-100">
+        <h4 class="mb-1">Send Us a Message</h4>
+        <p class="text-muted mb-4" style="font-size:0.88rem">Fill in all fields below — the Send button will appear once everything is valid.</p>
+
+        <!-- Validation Progress -->
+        <div class="validation-progress">
+          <div class="progress-label">
+            <span>Form completion</span>
+            <span id="progressCount">0 / 5 fields complete</span>
+          </div>
+          <div class="progress">
+            <div class="progress-bar" id="progressBar" style="width:0%"></div>
+          </div>
+          <div class="field-chips">
+            <span class="field-chip" id="chip-cName"><i class="bi bi-person"></i> Name</span>
+            <span class="field-chip" id="chip-cPhone"><i class="bi bi-telephone"></i> Phone</span>
+            <span class="field-chip" id="chip-cEmail"><i class="bi bi-envelope"></i> Email</span>
+            <span class="field-chip" id="chip-cAddress"><i class="bi bi-geo-alt"></i> Address</span>
+            <span class="field-chip" id="chip-cFeedback"><i class="bi bi-chat-dots"></i> Feedback</span>
+          </div>
+        </div>
+
+        <!-- Success Alert -->
+        <div id="contactAlert" class="sws-alert mb-4"></div>
+
+        <div class="row g-3">
+
+          <!-- Full Name -->
+          <div class="col-md-6">
+            <label class="form-label">Full Name <span class="req">*</span></label>
+            <input type="text" class="form-control" id="cName" placeholder="e.g. Arun Kumar" autocomplete="name">
+            <div class="field-error" id="errName"></div>
+          </div>
+
+          <!-- Phone -->
+          <div class="col-md-6">
+            <label class="form-label">Phone Number <span class="req">*</span></label>
+            <input type="tel" class="form-control" id="cPhone" placeholder="+91 98765 43210" autocomplete="tel">
+            <div class="field-error" id="errPhone"></div>
+          </div>
+
+          <!-- Email -->
+          <div class="col-md-6">
+            <label class="form-label">Email Address <span class="req">*</span></label>
+            <input type="email" class="form-control" id="cEmail" placeholder="you@example.com" autocomplete="email">
+            <div class="field-error" id="errEmail"></div>
+          </div>
+
+          <!-- Address -->
+          <div class="col-md-6">
+            <label class="form-label">Address <span class="req">*</span></label>
+            <input type="text" class="form-control" id="cAddress" placeholder="Street, Area, City, Pincode" autocomplete="street-address">
+            <div class="field-error" id="errAddress"></div>
+          </div>
+
+          <!-- Feedback Dropdown -->
+          <div class="col-12">
+            <label class="form-label">Feedback Type <span class="req">*</span></label>
+            <select class="form-select" id="cFeedback">
+              <option value="">— Select feedback type —</option>
+              <option value="general">General Enquiry</option>
+              <option value="complaint">Complaint Support</option>
+              <option value="technical">Technical Issue</option>
+              <option value="suggestion">Feedback / Suggestion</option>
+              <option value="partnership">Partnership / Media</option>
+            </select>
+            <div class="field-error" id="errFeedback"></div>
+          </div>
+
+          <!-- Submit — hidden until all valid -->
+          <div class="col-12" id="submitWrap">
+            <button class="btn-green" onclick="sendMessage()">
+              <i class="bi bi-send"></i> Send Message
+            </button>
+          </div>
+
+        </div><!-- /row -->
+      </div><!-- /form-card -->
+    </div>
+
+  </div><!-- /row -->
+
+  <!-- FAQ -->
+  <div class="mt-5">
+    <div class="text-center mb-4">
+      <span class="section-tag-dark">Help</span>
+      <h3 class="section-title">Frequently Asked Questions</h3>
+    </div>
+    <div class="row g-3">
+      <div class="col-md-6">
+        <div class="accordion" id="faq1">
+          <div class="accordion-item">
+            <h2 class="accordion-header">
+              <button class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#faqA">
+                How do I submit a complaint?
+              </button>
+            </h2>
+            <div id="faqA" class="accordion-collapse collapse" data-bs-parent="#faq1">
+              <div class="accordion-body">
+                Go to the "Report Issue" page, fill in the location, category, description, and upload a photo. You'll receive a Complaint ID after submission to track your issue.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="accordion" id="faq2">
+          <div class="accordion-item">
+            <h2 class="accordion-header">
+              <button class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#faqB">
+                How long does it take to resolve a complaint?
+              </button>
+            </h2>
+            <div id="faqB" class="accordion-collapse collapse" data-bs-parent="#faq2">
+              <div class="accordion-body">
+                High-priority complaints are addressed within 24 hours. Standard complaints are resolved within 48 hours. You can track real-time progress using your Complaint ID.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="accordion" id="faq3">
+          <div class="accordion-item">
+            <h2 class="accordion-header">
+              <button class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#faqC">
+                Do I need to register to report an issue?
+              </button>
+            </h2>
+            <div id="faqC" class="accordion-collapse collapse" data-bs-parent="#faq3">
+              <div class="accordion-body">
+                No, you can submit complaints as a guest. However, registering allows you to track all your complaints in one place and receive status notifications.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="accordion" id="faq4">
+          <div class="accordion-item">
+            <h2 class="accordion-header">
+              <button class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#faqD">
+                How do I access the Admin Dashboard?
+              </button>
+            </h2>
+            <div id="faqD" class="accordion-collapse collapse" data-bs-parent="#faq4">
+              <div class="accordion-body">
+                Admin access is restricted to municipal officers. Login with credentials provided by the IT department. Demo: admin@smartwaste.gov.in / admin123
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /container -->
+
+<!-- FOOTER -->
+<footer class="sws-footer">
+  <div class="container">
+    <div class="row g-4 py-5">
+      <div class="col-lg-4">
+        <div class="footer-brand mb-3">♻ SmartWaste</div>
+        <p class="footer-desc">Empowering citizens to build cleaner, smarter cities through digital complaint management.</p>
+      </div>
+      <div class="col-6 col-lg-2">
+        <h6 class="footer-heading">Navigation</h6>
+        <ul class="footer-links">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="about.html">About</a></li>
+          <li><a href="complaint.html">Report Issue</a></li>
+          <li><a href="track.html">Track</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </div>
+      <div class="col-6 col-lg-2">
+        <h6 class="footer-heading">Account</h6>
+        <ul class="footer-links">
+          <li><a href="login.html">Login</a></li>
+          <li><a href="register.html">Register</a></li>
+          <li><a href="admin.html">Admin Panel</a></li>
+        </ul>
+      </div>
+      <div class="col-lg-4">
+        <h6 class="footer-heading">Contact</h6>
+        <ul class="footer-links">
+          <li><i class="bi bi-geo-alt me-2"></i>Municipal Corporation, Erode, TN</li>
+          <li><i class="bi bi-envelope me-2"></i>support@smartwaste.gov.in</li>
+          <li><i class="bi bi-telephone me-2"></i>+91 98765 43210</li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">© 2026 Smart Waste System – Erode Municipal Corporation. All rights reserved.</div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="backend.js"></script>
+
+<script>
+  /* ── Field config: id → { errId, chipId, rule } ── */
+  const fieldConfig = {
+    cName: {
+      errId:  'errName',
+      chipId: 'chip-cName',
+      rule(v) {
+        if (!v)           return 'Full name is required.';
+        if (v.length < 2) return 'Name must be at least 2 characters.';
+        if (!/^[a-zA-Z\s.\'-]+$/.test(v)) return 'Name should contain letters only.';
+        return '';
+      }
+    },
+    cPhone: {
+      errId:  'errPhone',
+      chipId: 'chip-cPhone',
+      rule(v) {
+        if (!v) return 'Phone number is required.';
+        const digits = v.replace(/[\s\-().+]/g, '');
+        if (!/^\d{10,13}$/.test(digits)) return 'Enter a valid 10–13 digit phone number.';
+        return '';
+      }
+    },
+    cEmail: {
+      errId:  'errEmail',
+      chipId: 'chip-cEmail',
+      rule(v) {
+        if (!v) return 'Email address is required.';
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) return 'Enter a valid email address.';
+        return '';
+      }
+    },
+    cAddress: {
+      errId:  'errAddress',
+      chipId: 'chip-cAddress',
+      rule(v) {
+        if (!v)            return 'Address is required.';
+        if (v.length < 8)  return 'Please enter your complete address.';
+        return '';
+      }
+    },
+    cFeedback: {
+      errId:  'errFeedback',
+      chipId: 'chip-cFeedback',
+      rule(v) {
+        if (!v) return 'Please select a feedback type.';
+        return '';
+      }
+    }
+  };
+
+  /* ── Validity state ── */
+  const validity = { cName: false, cPhone: false, cEmail: false, cAddress: false, cFeedback: false };
+
+  /* ── Error icon SVG ── */
+  function errIcon() {
+    return '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#a32d2d" stroke-width="2.5" style="flex-shrink:0"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg> ';
+  }
+
+  /* ── Validate a single field ── */
+  function validateField(id, touched) {
+    const cfg = fieldConfig[id];
+    const el  = document.getElementById(id);
+    const msg = cfg.rule(el.value.trim());
+    validity[id] = msg === '';
+
+    if (touched) {
+      el.classList.toggle('is-valid',   validity[id]);
+      el.classList.toggle('is-invalid', !validity[id]);
+      const errEl = document.getElementById(cfg.errId);
+      errEl.innerHTML = validity[id] ? '' : errIcon() + msg;
+    }
+
+    /* update chip */
+    const chip = document.getElementById(cfg.chipId);
+    chip.classList.toggle('done', validity[id]);
+
+    updateProgress();
+  }
+
+  /* ── Progress bar + submit visibility ── */
+  function updateProgress() {
+    const done  = Object.values(validity).filter(Boolean).length;
+    const total = Object.keys(validity).length;
+    const pct   = Math.round((done / total) * 100);
+
+    document.getElementById('progressBar').style.width  = pct + '%';
+    document.getElementById('progressCount').textContent = `${done} / ${total} fields complete`;
+
+    const allValid = done === total;
+    document.getElementById('submitWrap').style.display = allValid ? 'block' : 'none';
+  }
+
+  /* ── Attach listeners ── */
+  Object.keys(fieldConfig).forEach(id => {
+    const el  = document.getElementById(id);
+    const evt = el.tagName === 'SELECT' ? 'change' : 'input';
+    el.addEventListener(evt,  () => validateField(id, true));
+    el.addEventListener('blur', () => validateField(id, true));
+  });
+
+  /* ── Submit ── */
+  function sendMessage() {
+    const alertEl = document.getElementById('contactAlert');
+    alertEl.className = 'sws-alert show alert-success-sws';
+    alertEl.innerHTML = '<i class="bi bi-check-circle-fill me-2"></i>Message sent! We\'ll respond within 24 business hours. Thank you.';
+
+    /* Reset all fields */
+    Object.keys(fieldConfig).forEach(id => {
+      const el = document.getElementById(id);
+      el.value = '';
+      el.classList.remove('is-valid', 'is-invalid');
+      document.getElementById(fieldConfig[id].errId).innerHTML = '';
+      document.getElementById(fieldConfig[id].chipId).classList.remove('done');
+      validity[id] = false;
+    });
+
+    document.getElementById('submitWrap').style.display  = 'none';
+    document.getElementById('progressBar').style.width   = '0%';
+    document.getElementById('progressCount').textContent = '0 / 5 fields complete';
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /* ── Pre-fill for logged-in users ── */
+  window.addEventListener('load', () => {
+    try {
+      const user = SWS.getUser();
+      if (user) {
+        document.getElementById('navActions').innerHTML = `
+          <span class="text-white me-2 small"><i class="bi bi-person-circle me-1"></i>${user.name}</span>
+          <button onclick="SWS.logout()" class="btn btn-outline-light btn-sm">Logout</button>`;
+        if (user.name)  { document.getElementById('cName').value  = user.name;  validateField('cName',  false); }
+        if (user.email) { document.getElementById('cEmail').value = user.email; validateField('cEmail', false); }
+        updateProgress();
+      }
+    } catch(e) { /* backend.js not present in preview */ }
+  });
+</script>
+</body>
+</html>

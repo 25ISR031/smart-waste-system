@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard – Smart Waste System</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<link rel="stylesheet" href="style.css">
+<style>
+:root {
+  --sidebar-bg: #0d2b1a;
+  --sidebar-hover: rgba(255,255,255,0.07);
+  --sidebar-active: rgba(26,170,80,0.25);
+  --sidebar-active-border: #1aaa50;
+  --admin-bg: #f0f4f1;
+  --card-white: #ffffff;
+  --green: #1a7a3c;
+  --green-light: #4caf72;
+  --accent: #f0a500;
+  --text-dark: #1a2e22;
+  --text-muted: #6b7f72;
+  --danger: #dc3545;
+  --info: #0dcaf0;
+}
+
+* { box-sizing: border-box; }
+body { font-family: 'DM Sans', sans-serif; background: var(--admin-bg); color: var(--text-dark); margin: 0; }
+
+/* ---- LAYOUT ---- */
+.admin-wrap { display: flex; min-height: 100vh; }
+
+/* ---- SIDEBAR ---- */
+.sidebar {
+  width: 240px; flex-shrink: 0; background: var(--sidebar-bg);
+  display: flex; flex-direction: column;
+  position: sticky; top: 0; height: 100vh; overflow-y: auto;
+}
+.sidebar-brand {
+  padding: 22px 20px 18px; border-bottom: 1px solid rgba(255,255,255,0.08);
+  font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.15rem; color: #fff;
+}
+.sidebar-brand small { display: block; font-size: 0.68rem; color: rgba(255,255,255,0.4); font-weight: 400; font-family: 'DM Sans', sans-serif; margin-top: 2px; }
+.sidebar-brand .brand-dot { color: var(--green-light); }
+
+.nav-section-label {
+  font-size: 0.65rem; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase;
+  color: rgba(255,255,255,0.3); padding: 16px 20px 6px;
+}
+.sidebar a.nav-item-link {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 20px; color: rgba(255,255,255,0.65); text-decoration: none;
+  border-left: 3px solid transparent; transition: all 0.18s; font-size: 0.875rem;
+  border-radius: 0 6px 6px 0; margin: 1px 0;
+}
+.sidebar a.nav-item-link:hover { background: var(--sidebar-hover); color: #fff; }
+.sidebar a.nav-item-link.active { background: var(--sidebar-active); color: #fff; border-left-color: var(--sidebar-active-border); font-weight: 500; }
+.sidebar a.nav-item-link i { font-size: 1rem; width: 18px; }
+.sidebar-badge { margin-left: auto; background: rgba(240,165,0,0.25); color: var(--accent); font-size: 0.68rem; padding: 1px 7px; border-radius: 20px; font-weight: 700; }
+.sidebar-badge.red { background: rgba(220,53,69,0.25); color: #ff6b7a; }
+
+.sidebar-footer { margin-top: auto; padding: 16px 0; border-top: 1px solid rgba(255,255,255,0.07); }
+
+/* ---- TOPBAR ---- */
+.admin-topbar {
+  height: 60px; background: var(--card-white); border-bottom: 1px solid #e4eae6;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 28px; position: sticky; top: 0; z-index: 100;
+}
+.topbar-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1.05rem; }
+.topbar-right { display: flex; align-items: center; gap: 12px; }
+.topbar-btn { background: none; border: none; cursor: pointer; color: var(--text-muted); font-size: 1.1rem; padding: 6px; border-radius: 8px; transition: all 0.15s; }
+.topbar-btn:hover { background: #f0f4f1; color: var(--green); }
+
+/* Live indicator */
+.live-dot { width: 8px; height: 8px; background: #22c55e; border-radius: 50%; display: inline-block; animation: pulse-dot 2s infinite; margin-right: 4px; }
+@keyframes pulse-dot { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(0.8)} }
+.live-badge { display: flex; align-items: center; font-size: 0.75rem; color: #22c55e; font-weight: 600; background: rgba(34,197,94,0.1); padding: 4px 10px; border-radius: 20px; }
+
+/* Toast notification */
+.admin-toast-wrap { position: fixed; top: 16px; right: 16px; z-index: 9999; display: flex; flex-direction: column; gap: 8px; }
+.admin-toast {
+  background: var(--sidebar-bg); color: #fff; padding: 12px 18px; border-radius: 10px;
+  font-size: 0.85rem; display: flex; align-items: center; gap: 10px;
+  animation: slideInToast 0.3s ease; box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+  border-left: 3px solid var(--green-light); max-width: 320px;
+}
+.admin-toast.warning { border-left-color: var(--accent); }
+.admin-toast.error { border-left-color: var(--danger); }
+@keyframes slideInToast { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+/* ---- CONTENT ---- */
+.admin-main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.admin-content { padding: 28px; flex: 1; }
+
+/* ---- PAGES ---- */
+.admin-page { display: none; }
+.admin-page.active { display: block; }
+
+/* ---- METRICS ---- */
+.metric-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
+.metric-tile {
+  background: var(--card-white); border-radius: 14px; padding: 20px 22px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.07); border-left: 4px solid var(--green);
+  display: flex; justify-content: space-between; align-items: flex-start;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.metric-tile:hover { transform: translateY(-2px); box-shadow: 0 4px 16px rgba(0,0,0,0.1); }
+.metric-tile.amber { border-left-color: var(--accent); }
+.metric-tile.blue { border-left-color: #0d6efd; }
+.metric-tile.resolved { border-left-color: #198754; }
+.metric-tile.purple { border-left-color: #6f42c1; }
+.metric-tile h3 { font-family: 'Syne', sans-serif; font-size: 2rem; font-weight: 800; margin: 0; line-height: 1; }
+.metric-tile p { margin: 4px 0 0; font-size: 0.8rem; color: var(--text-muted); }
+.metric-tile .tile-icon { font-size: 1.6rem; opacity: 0.3; }
+.metric-delta { font-size: 0.72rem; font-weight: 600; padding: 2px 7px; border-radius: 20px; margin-top: 6px; display: inline-block; }
+.metric-delta.up { background: rgba(34,197,94,0.12); color: #16a34a; }
+.metric-delta.neutral { background: rgba(107,127,114,0.12); color: var(--text-muted); }
+
+/* ---- CARDS ---- */
+.admin-card {
+  background: var(--card-white); border-radius: 14px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.07); overflow: hidden;
+}
+.admin-card-header {
+  padding: 16px 20px; border-bottom: 1px solid #f0f4f1;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.admin-card-header h6 { margin: 0; font-family: 'Syne', sans-serif; font-weight: 700; }
+.admin-card-body { padding: 20px; }
+
+/* ---- TABLE ---- */
+.sws-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+.sws-table thead th { background: #f7faf8; font-weight: 600; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); padding: 10px 14px; border-bottom: 1px solid #e8ede9; white-space: nowrap; }
+.sws-table tbody td { padding: 11px 14px; border-bottom: 1px solid #f0f4f1; vertical-align: middle; }
+.sws-table tbody tr:last-child td { border-bottom: none; }
+.sws-table tbody tr:hover { background: #f9fbfa; }
+.sws-table tbody tr.new-row { animation: highlightRow 2s ease-out; }
+@keyframes highlightRow { 0% { background: rgba(26,170,80,0.15); } 100% { background: transparent; } }
+code.cid { color: var(--green); font-weight: 700; font-size: 0.8rem; }
+
+/* ---- FILTER BAR ---- */
+.filter-bar { background: var(--card-white); border-radius: 12px; padding: 14px 18px; box-shadow: 0 1px 4px rgba(0,0,0,0.07); margin-bottom: 16px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.filter-bar .form-select, .filter-bar .form-control { font-size: 0.85rem; border-color: #d8e4db; }
+.filter-bar .form-select:focus, .filter-bar .form-control:focus { border-color: var(--green); box-shadow: 0 0 0 2px rgba(26,122,60,0.12); }
+
+/* ---- ACTION BUTTONS ---- */
+.act-btn { font-size: 0.76rem; padding: 4px 11px; border-radius: 6px; border: none; cursor: pointer; font-weight: 600; transition: all 0.15s; white-space: nowrap; }
+.act-btn:hover { transform: translateY(-1px); }
+.btn-resolve { background: #d1f0de; color: #0f5132; }
+.btn-resolve:hover { background: #198754; color: #fff; }
+.btn-progress { background: #cff4fc; color: #055160; }
+.btn-progress:hover { background: #0dcaf0; color: #055160; }
+.btn-pending { background: #fff3cd; color: #664d03; }
+.btn-pending:hover { background: #ffc107; color: #000; }
+.btn-del { background: #fde8ea; color: #842029; }
+.btn-del:hover { background: #dc3545; color: #fff; }
+.btn-view { background: #f0f4f1; color: #495057; }
+.btn-view:hover { background: #e2e8e4; }
+
+/* ---- BAR CHART (CSS only) ---- */
+.bar-chart { display: flex; align-items: flex-end; gap: 10px; height: 100px; padding: 0 4px; }
+.bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; justify-content: flex-end; }
+.bar-fill { width: 100%; border-radius: 4px 4px 0 0; background: linear-gradient(180deg, var(--green-light), var(--green)); transition: height 0.5s ease; min-height: 4px; }
+.bar-fill.zero { background: #e9ecef; }
+.bar-label { font-size: 0.65rem; color: var(--text-muted); }
+.bar-val { font-size: 0.7rem; font-weight: 700; color: var(--green); margin-top: 2px; }
+
+/* ---- DONUT CHART ---- */
+.donut-wrap { position: relative; display: inline-block; }
+.donut-center { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; }
+.donut-center .big { font-family: 'Syne', sans-serif; font-size: 1.5rem; font-weight: 800; color: var(--text-dark); }
+.donut-center .small { font-size: 0.7rem; color: var(--text-muted); }
+
+/* ---- USER TABLE AVATAR ---- */
+.user-avatar { width: 32px; height: 32px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.8rem; color: #fff; flex-shrink: 0; }
+
+/* ---- ANNOUNCEMENT ---- */
+.ann-card { background: var(--card-white); border-radius: 12px; padding: 18px 20px; box-shadow: 0 1px 4px rgba(0,0,0,0.07); margin-bottom: 12px; border-left: 4px solid var(--green); display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.ann-card h6 { margin: 0 0 4px; font-weight: 600; font-size: 0.9rem; }
+.ann-card p { margin: 0; font-size: 0.83rem; color: var(--text-muted); }
+
+/* ---- THUMB ---- */
+.img-thumb { width: 40px; height: 40px; object-fit: cover; border-radius: 6px; cursor: pointer; transition: transform 0.15s; }
+.img-thumb:hover { transform: scale(1.1); }
+
+/* ---- MODAL ---- */
+.modal-complaint-img { width: 100%; max-height: 320px; object-fit: cover; border-radius: 12px; }
+
+/* ---- DETAIL PANEL ---- */
+.detail-panel { background: var(--card-white); border-radius: 14px; padding: 24px; box-shadow: 0 1px 4px rgba(0,0,0,0.07); }
+.detail-label { font-size: 0.78rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+.detail-value { font-size: 0.92rem; color: var(--text-dark); margin-bottom: 16px; }
+
+/* ---- PROGRESS BAR ---- */
+.prog-bar-wrap { background: #e9ecef; border-radius: 20px; height: 10px; overflow: hidden; }
+.prog-bar-fill { height: 100%; border-radius: 20px; background: linear-gradient(90deg, var(--green), var(--green-light)); transition: width 0.8s ease; }
+
+/* ---- ACTIVITY FEED ---- */
+.activity-item { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid #f0f4f1; font-size: 0.83rem; }
+.activity-item:last-child { border-bottom: none; }
+.activity-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; margin-top: 5px; }
+
+/* ---- RESPONSIVE ---- */
+@media (max-width: 768px) {
+  .sidebar { display: none; }
+  .mobile-nav { display: flex !important; }
+}
+.mobile-nav { display: none; background: var(--sidebar-bg); color: #fff; padding: 12px 20px; justify-content: space-between; align-items: center; }
+
+/* ---- SETTINGS ---- */
+.settings-section { background: var(--card-white); border-radius: 14px; padding: 24px; box-shadow: 0 1px 4px rgba(0,0,0,0.07); margin-bottom: 20px; }
+.settings-section h6 { font-family: 'Syne', sans-serif; font-weight: 700; margin-bottom: 18px; padding-bottom: 12px; border-bottom: 1px solid #f0f4f1; }
+.settings-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #f9fbfa; }
+.settings-row:last-child { border-bottom: none; }
+.settings-row label { font-size: 0.88rem; font-weight: 500; }
+.settings-row small { display: block; color: var(--text-muted); font-size: 0.78rem; margin-top: 2px; }
+
+/* ---- FORM ---- */
+.form-label { font-size: 0.83rem; font-weight: 600; color: var(--text-muted); }
+.form-control, .form-select { border-color: #d8e4db; font-size: 0.88rem; border-radius: 8px; }
+.form-control:focus, .form-select:focus { border-color: var(--green); box-shadow: 0 0 0 2px rgba(26,122,60,0.12); }
+
+.page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; flex-wrap: wrap; gap: 12px; }
+.page-header h4 { font-family: 'Syne', sans-serif; font-weight: 800; margin: 0; font-size: 1.4rem; }
+.page-header small { color: var(--text-muted); display: block; font-size: 0.82rem; margin-top: 2px; }
+
+.status-select { font-size: 0.8rem; padding: 3px 8px; border-radius: 6px; border: 1.5px solid #d8e4db; cursor: pointer; background: #f9fbfa; }
+
+.empty-state { text-align: center; padding: 48px 24px; color: var(--text-muted); }
+.empty-state i { font-size: 3rem; display: block; margin-bottom: 12px; opacity: 0.3; }
+
+/* toggle switch */
+.toggle-switch { position: relative; width: 44px; height: 24px; }
+.toggle-switch input { opacity: 0; width: 0; height: 0; }
+.toggle-slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background: #ccc; border-radius: 24px; transition: 0.3s; }
+.toggle-slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px; background: white; border-radius: 50%; transition: 0.3s; }
+input:checked + .toggle-slider { background: var(--green); }
+input:checked + .toggle-slider:before { transform: translateX(20px); }
+
+.highlight-new { animation: fadeInUp 0.4s ease; }
+@keyframes fadeInUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+</head>
+<body>
+
+<!-- Mobile nav -->
+<div class="mobile-nav">
+  <span style="font-family:Syne;font-weight:700">♻ SmartWaste Admin</span>
+  <a href="index.html" class="btn btn-sm btn-outline-light">← Site</a>
+</div>
+
+<div class="admin-wrap">
+  <!-- SIDEBAR -->
+  <nav class="sidebar">
+    <div class="sidebar-brand">
+      <span class="brand-dot">♻</span> SmartWaste
+      <small>Administration Panel</small>
+    </div>
+
+    <div class="nav-section-label">Main</div>
+    <a href="#" class="nav-item-link active" onclick="nav('dashboard',this)">
+      <i class="bi bi-grid-1x2"></i> Dashboard
+    </a>
+
+    <div class="nav-section-label">Complaints</div>
+    <a href="#" class="nav-item-link" onclick="nav('all',this)">
+      <i class="bi bi-clipboard-list"></i> All Complaints
+      <span class="sidebar-badge" id="sb_total">0</span>
+    </a>
+    <a href="#" class="nav-item-link" onclick="nav('pending',this)">
+      <i class="bi bi-hourglass-split"></i> Pending
+      <span class="sidebar-badge red" id="sb_pending">0</span>
+    </a>
+    <a href="#" class="nav-item-link" onclick="nav('inprogress',this)">
+      <i class="bi bi-tools"></i> In Progress
+      <span class="sidebar-badge" id="sb_progress" style="background:rgba(13,202,240,0.15);color:#0dcaf0">0</span>
+    </a>
+    <a href="#" class="nav-item-link" onclick="nav('resolved',this)">
+      <i class="bi bi-check2-all"></i> Resolved
+      <span class="sidebar-badge" id="sb_resolved" style="background:rgba(25,135,84,0.15);color:#198754">0</span>
+    </a>
+
+    <div class="nav-section-label">Management</div>
+    <a href="#" class="nav-item-link" onclick="nav('users',this)">
+      <i class="bi bi-people"></i> Users
+    </a>
+    <a href="#" class="nav-item-link" onclick="nav('analytics',this)">
+      <i class="bi bi-bar-chart-line"></i> Analytics
+    </a>
+    <a href="#" class="nav-item-link" onclick="nav('announcements',this)">
+      <i class="bi bi-megaphone"></i> Announcements
+    </a>
+    <a href="#" class="nav-item-link" onclick="nav('settings',this)">
+      <i class="bi bi-gear"></i> Settings
+    </a>
+
+    <div class="sidebar-footer">
+      <a href="index.html" class="nav-item-link">
+        <i class="bi bi-house"></i> Public Site
+      </a>
+      <a href="login.html" class="nav-item-link" style="color:#ff8a8a" onclick="localStorage.removeItem('sws_session')">
+        <i class="bi bi-box-arrow-left"></i> Logout
+      </a>
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <div class="admin-main">
+    <!-- Topbar -->
+    <div class="admin-topbar">
+      <div class="topbar-title" id="topbarTitle">Dashboard</div>
+      <div class="topbar-right">
+        <div class="live-badge" id="liveIndicator">
+          <span class="live-dot"></span> Live
+        </div>
+        <div style="font-size:0.8rem;color:var(--text-muted)" id="topbarUser"></div>
+        <button class="topbar-btn" onclick="nav('notifications',document.querySelector('.nav-item-link.active'))" title="Notifications">
+          <i class="bi bi-bell"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="admin-content">
+
+      <!-- ======================== DASHBOARD ======================== -->
+      <div id="page_dashboard" class="admin-page active">
+        <div class="page-header">
+          <div>
+            <h4>Dashboard Overview</h4>
+            <small id="dashDate"></small>
+          </div>
+          <button class="btn btn-sm btn-outline-success" onclick="refreshAll()">
+            <i class="bi bi-arrow-clockwise me-1"></i>Refresh
+          </button>
+        </div>
+
+        <!-- Metrics -->
+        <div class="metric-grid" id="metricGrid"></div>
+
+        <!-- Charts row -->
+        <div class="row g-4 mb-4">
+          <div class="col-md-4">
+            <div class="admin-card">
+              <div class="admin-card-header"><h6>Status Distribution</h6></div>
+              <div class="admin-card-body text-center">
+                <div class="donut-wrap" id="donutWrap"></div>
+                <div id="donutLegend" class="mt-3 d-flex flex-column gap-1"></div>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="admin-card">
+              <div class="admin-card-header"><h6>Weekly Submissions</h6></div>
+              <div class="admin-card-body">
+                <div class="bar-chart" id="weeklyChart"></div>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="admin-card">
+              <div class="admin-card-header"><h6>Priority Breakdown</h6></div>
+              <div class="admin-card-body" id="priorityChart"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom row -->
+        <div class="row g-4">
+          <div class="col-md-7">
+            <div class="admin-card">
+              <div class="admin-card-header">
+                <h6>Recent Complaints</h6>
+                <button class="btn btn-sm btn-outline-success" onclick="nav('all',document.querySelectorAll('.nav-item-link')[2])">View All</button>
+              </div>
+              <table class="sws-table">
+                <thead><tr><th>ID</th><th>Category</th><th>Location</th><th>Priority</th><th>Status</th><th>Actions</th></tr></thead>
+                <tbody id="recentTbody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="col-md-5">
+            <div class="admin-card">
+              <div class="admin-card-header"><h6><span class="live-dot"></span> Live Activity Feed</h6></div>
+              <div class="admin-card-body p-0" id="activityFeed" style="max-height:320px;overflow-y:auto;padding:8px 16px!important"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ======================== ALL COMPLAINTS ======================== -->
+      <div id="page_all" class="admin-page">
+        <div class="page-header">
+          <div>
+            <h4>All Complaints</h4>
+            <small id="allCount">Loading...</small>
+          </div>
+          <div class="d-flex gap-2">
+            <button onclick="exportCSV()" class="btn btn-sm btn-outline-secondary"><i class="bi bi-download me-1"></i>Export CSV</button>
+          </div>
+        </div>
+        <div class="filter-bar">
+          <select class="form-select" style="width:auto" id="f_status" onchange="renderAll()">
+            <option value="">All Status</option>
+            <option>Pending</option><option>In Progress</option><option>Resolved</option>
+          </select>
+          <select class="form-select" style="width:auto" id="f_priority" onchange="renderAll()">
+            <option value="">All Priority</option>
+            <option>High</option><option>Medium</option><option>Low</option>
+          </select>
+          <select class="form-select" style="width:auto" id="f_category" onchange="renderAll()">
+            <option value="">All Categories</option>
+            <option>Overflowing Bin</option><option>Uncollected Waste</option>
+            <option>Illegal Dumping</option><option>Burning Waste</option>
+            <option>Damaged Bin</option><option>Dead Animal / Bio-waste</option>
+            <option>Industrial Waste</option><option>Other</option>
+          </select>
+          <input type="text" class="form-control" style="width:200px" id="f_search" placeholder="Search ID, location, reporter..." oninput="renderAll()">
+          <span class="text-muted small ms-auto" id="f_count"></span>
+        </div>
+        <div class="admin-card">
+          <table class="sws-table">
+            <thead><tr><th>ID</th><th>Category</th><th>Location</th><th>Reporter</th><th>Priority</th><th>Status</th><th>Filed</th><th>Actions</th></tr></thead>
+            <tbody id="allTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ======================== PENDING ======================== -->
+      <div id="page_pending" class="admin-page">
+        <div class="page-header">
+          <h4>Pending Complaints <span id="pendingCount" class="badge bg-warning text-dark ms-2">0</span></h4>
+          <small class="text-muted">Awaiting assignment or action</small>
+        </div>
+        <div class="admin-card">
+          <table class="sws-table">
+            <thead><tr><th>ID</th><th>Category</th><th>Location</th><th>Reporter</th><th>Priority</th><th>Filed</th><th>Actions</th></tr></thead>
+            <tbody id="pendingTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ======================== IN PROGRESS ======================== -->
+      <div id="page_inprogress" class="admin-page">
+        <div class="page-header">
+          <h4>In Progress <span id="progressCount" class="badge bg-info text-dark ms-2">0</span></h4>
+          <small class="text-muted">Currently being addressed</small>
+        </div>
+        <div class="admin-card">
+          <table class="sws-table">
+            <thead><tr><th>ID</th><th>Category</th><th>Location</th><th>Reporter</th><th>Priority</th><th>Started</th><th>Actions</th></tr></thead>
+            <tbody id="inprogressTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ======================== RESOLVED ======================== -->
+      <div id="page_resolved" class="admin-page">
+        <div class="page-header">
+          <h4>Resolved <span id="resolvedCount" class="badge bg-success ms-2">0</span></h4>
+          <small class="text-muted">Successfully closed complaints</small>
+        </div>
+        <div class="admin-card">
+          <table class="sws-table">
+            <thead><tr><th>ID</th><th>Category</th><th>Location</th><th>Reporter</th><th>Priority</th><th>Resolved On</th><th>Actions</th></tr></thead>
+            <tbody id="resolvedTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ======================== USERS ======================== -->
+      <div id="page_users" class="admin-page">
+        <div class="page-header">
+          <div>
+            <h4>User Management</h4>
+            <small id="userCount">Loading...</small>
+          </div>
+        </div>
+        <div class="admin-card">
+          <table class="sws-table">
+            <thead><tr><th>User</th><th>Email</th><th>Phone</th><th>Role</th><th>Joined</th><th>Complaints</th><th>Actions</th></tr></thead>
+            <tbody id="usersTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ======================== ANALYTICS ======================== -->
+      <div id="page_analytics" class="admin-page">
+        <div class="page-header">
+          <h4>Analytics & Reports</h4>
+          <button onclick="exportCSV()" class="btn btn-sm btn-outline-secondary"><i class="bi bi-download me-1"></i>Export Data</button>
+        </div>
+
+        <div class="metric-grid" id="analyticsMetrics"></div>
+
+        <div class="row g-4 mb-4">
+          <div class="col-md-6">
+            <div class="admin-card">
+              <div class="admin-card-header"><h6>Category Breakdown</h6></div>
+              <div class="admin-card-body" id="catBreakdown"></div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="admin-card">
+              <div class="admin-card-header"><h6>Resolution Rate</h6></div>
+              <div class="admin-card-body">
+                <div id="resolutionGauge"></div>
+                <div id="priorityDetails" class="mt-4"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="admin-card">
+          <div class="admin-card-header"><h6>Weekly Submission Trend</h6></div>
+          <div class="admin-card-body">
+            <div class="bar-chart" id="analyticsWeekly" style="height:120px"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ======================== ANNOUNCEMENTS ======================== -->
+      <div id="page_announcements" class="admin-page">
+        <div class="page-header">
+          <h4>Announcements</h4>
+        </div>
+        <div class="row g-4">
+          <div class="col-md-5">
+            <div class="admin-card">
+              <div class="admin-card-header"><h6>Post New Announcement</h6></div>
+              <div class="admin-card-body">
+                <div class="mb-3">
+                  <label class="form-label">Title</label>
+                  <input type="text" class="form-control" id="annTitle" placeholder="Announcement title...">
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Message</label>
+                  <textarea class="form-control" id="annBody" rows="4" placeholder="Write your announcement..."></textarea>
+                </div>
+                <button class="btn btn-success w-100" onclick="postAnnouncement()">
+                  <i class="bi bi-send me-2"></i>Post Announcement
+                </button>
+                <div id="annAlert" class="mt-2"></div>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-7">
+            <h6 class="mb-3" style="font-family:Syne;font-weight:700">Active Announcements</h6>
+            <div id="annList"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ======================== SETTINGS ======================== -->
+      <div id="page_settings" class="admin-page">
+        <div class="page-header"><h4>Settings</h4></div>
+        <div class="row g-4">
+          <div class="col-md-6">
+            <div class="settings-section">
+              <h6>Admin Profile</h6>
+              <div class="mb-3">
+                <label class="form-label">Display Name</label>
+                <input type="text" class="form-control" id="settingName" value="Admin Officer">
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Email</label>
+                <input type="email" class="form-control" value="admin@smartwaste.gov.in" disabled>
+              </div>
+              <button class="btn btn-success btn-sm" onclick="saveSettings()"><i class="bi bi-check me-1"></i>Save Changes</button>
+            </div>
+
+            <div class="settings-section">
+              <h6>System Preferences</h6>
+              <div class="settings-row">
+                <div>
+                  <label>Live Auto-Refresh</label>
+                  <small>Automatically update data when changes occur</small>
+                </div>
+                <label class="toggle-switch">
+                  <input type="checkbox" id="toggle_live" checked>
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+              <div class="settings-row">
+                <div>
+                  <label>Toast Notifications</label>
+                  <small>Show popup alerts for new complaints</small>
+                </div>
+                <label class="toggle-switch">
+                  <input type="checkbox" id="toggle_toasts" checked>
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+              <div class="settings-row">
+                <div>
+                  <label>Compact Table View</label>
+                  <small>Reduce row padding in tables</small>
+                </div>
+                <label class="toggle-switch">
+                  <input type="checkbox" id="toggle_compact">
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="settings-section">
+              <h6>Data Management</h6>
+              <div class="settings-row">
+                <div><label>Export All Complaints</label><small>Download as CSV file</small></div>
+                <button class="btn btn-sm btn-outline-secondary" onclick="exportCSV()"><i class="bi bi-download me-1"></i>Export</button>
+              </div>
+              <div class="settings-row">
+                <div><label>Clear Resolved Complaints</label><small>Remove all resolved entries from user-submitted data</small></div>
+                <button class="btn btn-sm btn-outline-danger" onclick="clearResolved()"><i class="bi bi-trash me-1"></i>Clear</button>
+              </div>
+              <div class="settings-row">
+                <div><label>Reset All Data</label><small>Wipe all user-submitted data (keeps defaults)</small></div>
+                <button class="btn btn-sm btn-danger" onclick="resetData()"><i class="bi bi-exclamation-triangle me-1"></i>Reset</button>
+              </div>
+            </div>
+            <div class="settings-section">
+              <h6>System Info</h6>
+              <div class="settings-row"><div><label>Version</label></div><span class="text-muted small">SmartWaste v2.0</span></div>
+              <div class="settings-row"><div><label>Municipality</label></div><span class="text-muted small">Erode Municipal Corporation</span></div>
+              <div class="settings-row"><div><label>Storage Used</label></div><span class="text-muted small" id="storageSize">–</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Toast container -->
+<div class="admin-toast-wrap" id="toastWrap"></div>
+
+<!-- Image Modal -->
+<div class="modal fade" id="imgModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content border-0">
+      <div class="modal-header border-0 pb-0">
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body pt-0 p-3">
+        <img id="modalImg" class="modal-complaint-img" src="" alt="">
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Complaint Detail Modal -->
+<div class="modal fade" id="detailModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content border-0">
+      <div class="modal-header" style="background:var(--sidebar-bg);color:#fff;border:none">
+        <div>
+          <h5 class="modal-title mb-0" id="modalCid">–</h5>
+          <small id="modalDate" style="color:rgba(255,255,255,0.6)">–</small>
+        </div>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body p-4">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <div class="detail-label">Status</div>
+            <div class="detail-value" id="modalStatus">–</div>
+            <div class="detail-label">Category</div>
+            <div class="detail-value" id="modalCategory">–</div>
+            <div class="detail-label">Priority</div>
+            <div class="detail-value" id="modalPriority">–</div>
+            <div class="detail-label">Location</div>
+            <div class="detail-value" id="modalLocation">–</div>
+            <div class="detail-label">Reporter</div>
+            <div class="detail-value" id="modalReporter">–</div>
+            <div class="detail-label">Last Updated</div>
+            <div class="detail-value" id="modalUpdated">–</div>
+          </div>
+          <div class="col-md-6">
+            <div class="detail-label">Description</div>
+            <p id="modalDesc" style="font-size:0.9rem;color:var(--text-muted);line-height:1.7">–</p>
+            <img id="modalThumb" src="" style="width:100%;max-height:180px;object-fit:cover;border-radius:10px;display:none" alt="">
+          </div>
+        </div>
+        <div class="mt-3 pt-3 border-top">
+          <div class="detail-label mb-2">Update Status</div>
+          <div class="d-flex gap-2 flex-wrap" id="modalActionBtns"></div>
+          <div class="mt-3">
+            <label class="form-label">Admin Note (optional)</label>
+            <textarea class="form-control" id="modalNote" rows="2" placeholder="Add a note for this status change..."></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="backend.js"></script>
+<script>
+let currentPage = 'dashboard';
+let activityLog = [];
+let currentDetailId = null;
+
+// ---- NAVIGATION ----
+function nav(page, linkEl) {
+  document.querySelectorAll('.admin-page').forEach(p => p.classList.remove('active'));
+  const el = document.getElementById('page_' + page);
+  if (!el) return;
+  el.classList.add('active');
+  currentPage = page;
+
+  document.querySelectorAll('.nav-item-link').forEach(l => l.classList.remove('active'));
+  if (linkEl) linkEl.classList.add('active');
+
+  const titles = {
+    dashboard: 'Dashboard', all: 'All Complaints', pending: 'Pending Complaints',
+    inprogress: 'In Progress', resolved: 'Resolved', users: 'User Management',
+    analytics: 'Analytics', announcements: 'Announcements', settings: 'Settings'
+  };
+  document.getElementById('topbarTitle').textContent = titles[page] || page;
+
+  if (page === 'dashboard') renderDashboard();
+  if (page === 'all') renderAll();
+  if (page === 'pending') renderStatusPage('Pending');
+  if (page === 'inprogress') renderStatusPage('In Progress');
+  if (page === 'resolved') renderStatusPage('Resolved');
+  if (page === 'users') renderUsers();
+  if (page === 'analytics') renderAnalytics();
+  if (page === 'announcements') renderAnnouncements();
+  if (page === 'settings') renderSettings();
+}
+
+// ---- TOAST ----
+function toast(msg, type = 'success') {
+  if (!document.getElementById('toggle_toasts')?.checked && type !== 'error') return;
+  const wrap = document.getElementById('toastWrap');
+  const div = document.createElement('div');
+  div.className = `admin-toast ${type === 'warning' ? 'warning' : type === 'error' ? 'error' : ''}`;
+  const icons = { success: 'bi-check-circle-fill', warning: 'bi-exclamation-triangle-fill', error: 'bi-x-circle-fill', info: 'bi-info-circle-fill' };
+  div.innerHTML = `<i class="bi ${icons[type] || icons.success}"></i> ${msg}`;
+  wrap.appendChild(div);
+  setTimeout(() => div.remove(), 4000);
+}
+
+// ---- ACTIVITY FEED ----
+function addActivity(msg, color = '#22c55e') {
+  activityLog.unshift({ msg, color, time: new Date().toISOString() });
+  if (activityLog.length > 30) activityLog.pop();
+  renderActivityFeed();
+}
+
+function renderActivityFeed() {
+  const el = document.getElementById('activityFeed');
+  if (!el) return;
+  if (!activityLog.length) {
+    el.innerHTML = '<div class="empty-state"><i class="bi bi-activity"></i><p>No recent activity</p></div>';
+    return;
+  }
+  el.innerHTML = activityLog.slice(0, 15).map(a => `
+    <div class="activity-item highlight-new">
+      <div class="activity-dot" style="background:${a.color}"></div>
+      <div>
+        <div style="font-size:0.82rem">${a.msg}</div>
+        <div style="font-size:0.72rem;color:var(--text-muted)">${SWS.timeAgo(a.time)}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ---- SIDEBAR BADGES ----
+function updateBadges() {
+  const s = SWS.getStats();
+  document.getElementById('sb_total').textContent = s.total;
+  document.getElementById('sb_pending').textContent = s.pending;
+  document.getElementById('sb_progress').textContent = s.inProgress;
+  document.getElementById('sb_resolved').textContent = s.resolved;
+}
+
+// ---- DASHBOARD ----
+function renderDashboard() {
+  const s = SWS.getStats();
+  document.getElementById('dashDate').textContent = new Date().toLocaleDateString('en-IN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+
+  document.getElementById('metricGrid').innerHTML = `
+    <div class="metric-tile">
+      <div><h3>${s.total}</h3><p>Total Complaints</p><span class="metric-delta neutral">All time</span></div>
+      <i class="bi bi-clipboard-data tile-icon" style="color:var(--green)"></i>
+    </div>
+    <div class="metric-tile amber">
+      <div><h3 style="color:#d4920a">${s.pending}</h3><p>Pending</p><span class="metric-delta up">Needs action</span></div>
+      <i class="bi bi-hourglass-split tile-icon" style="color:var(--accent)"></i>
+    </div>
+    <div class="metric-tile blue">
+      <div><h3 style="color:#0d6efd">${s.inProgress}</h3><p>In Progress</p><span class="metric-delta neutral">Active</span></div>
+      <i class="bi bi-tools tile-icon" style="color:#0d6efd"></i>
+    </div>
+    <div class="metric-tile resolved">
+      <div><h3 style="color:#198754">${s.resolved}</h3><p>Resolved</p><span class="metric-delta up">${s.resolutionRate}% rate</span></div>
+      <i class="bi bi-check2-circle tile-icon" style="color:#198754"></i>
+    </div>
+    <div class="metric-tile purple">
+      <div><h3 style="color:#6f42c1">${s.totalUsers}</h3><p>Registered Users</p><span class="metric-delta neutral">Citizens</span></div>
+      <i class="bi bi-people tile-icon" style="color:#6f42c1"></i>
+    </div>
+  `;
+
+  // Donut
+  const total = s.total || 1;
+  const pPending = (s.pending / total * 100).toFixed(1);
+  const pProgress = (s.inProgress / total * 100).toFixed(1);
+  const pResolved = (s.resolved / total * 100).toFixed(1);
+  const size = 130, cx = 65, cy = 65, r = 50;
+  const circ = 2 * Math.PI * r;
+  function arc(pct, offset, color) {
+    const dash = (pct/100) * circ;
+    return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${color}" stroke-width="16" stroke-dasharray="${dash} ${circ}" stroke-dashoffset="${-(offset/100)*circ}" stroke-linecap="round" transform="rotate(-90 ${cx} ${cy})"/>`;
+  }
+  const o1 = 0, o2 = parseFloat(pResolved), o3 = o2 + parseFloat(pProgress);
+  document.getElementById('donutWrap').innerHTML = `
+    <svg width="${size}" height="${size}">
+      <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#e9ecef" stroke-width="16"/>
+      ${arc(pResolved, o1, '#198754')}
+      ${arc(pProgress, o2, '#0d6efd')}
+      ${arc(pPending, o3, '#ffc107')}
+    </svg>
+    <div class="donut-center"><div class="big">${s.resolutionRate}%</div><div class="small">Resolved</div></div>
+  `;
+  document.getElementById('donutLegend').innerHTML = [
+    { label: 'Resolved', val: s.resolved, color: '#198754' },
+    { label: 'In Progress', val: s.inProgress, color: '#0d6efd' },
+    { label: 'Pending', val: s.pending, color: '#ffc107' },
+  ].map(x => `
+    <div class="d-flex align-items-center gap-2">
+      <span style="width:10px;height:10px;border-radius:50%;background:${x.color};flex-shrink:0"></span>
+      <span style="font-size:0.8rem;flex:1">${x.label}</span>
+      <span style="font-size:0.8rem;font-weight:700">${x.val}</span>
+    </div>
+  `).join('');
+
+  // Weekly bar chart
+  const maxW = Math.max(...s.weeklyData.map(d => d.count), 1);
+  document.getElementById('weeklyChart').innerHTML = s.weeklyData.map(d => `
+    <div class="bar-col">
+      <div class="bar-val">${d.count}</div>
+      <div class="bar-fill ${d.count === 0 ? 'zero' : ''}" style="height:${Math.max((d.count/maxW)*80,4)}px"></div>
+      <div class="bar-label">${d.label}</div>
+    </div>
+  `).join('');
+
+  // Priority
+  const bp = s.byPriority;
+  const maxP = Math.max(bp.High, bp.Medium, bp.Low, 1);
+  document.getElementById('priorityChart').innerHTML = [
+    { label: 'High', val: bp.High, color: '#dc3545' },
+    { label: 'Medium', val: bp.Medium, color: '#ffc107' },
+    { label: 'Low', val: bp.Low, color: '#6c757d' },
+  ].map(x => `
+    <div class="mb-3">
+      <div class="d-flex justify-content-between mb-1">
+        <small class="fw-bold">${x.label}</small>
+        <small class="fw-bold">${x.val}</small>
+      </div>
+      <div class="prog-bar-wrap">
+        <div class="prog-bar-fill" style="width:${Math.round((x.val/maxP)*100)}%;background:${x.color}"></div>
+      </div>
+    </div>
+  `).join('');
+
+  // Recent 6
+  const complaints = SWS.getComplaints().slice(0, 6);
+  document.getElementById('recentTbody').innerHTML = complaints.map(c => `
+    <tr>
+      <td><code class="cid">${c.id}</code></td>
+      <td style="font-size:0.82rem">${c.category}</td>
+      <td style="max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:0.8rem;color:var(--text-muted)">${c.location}</td>
+      <td>${SWS.priorityBadge(c.priority)}</td>
+      <td>${SWS.statusBadge(c.status)}</td>
+      <td>
+        <button class="act-btn btn-view" onclick="openDetail('${c.id}')"><i class="bi bi-eye"></i></button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+// ---- ALL COMPLAINTS ----
+function renderAll() {
+  let data = SWS.getComplaints();
+  const fStatus = document.getElementById('f_status')?.value || '';
+  const fPriority = document.getElementById('f_priority')?.value || '';
+  const fCat = document.getElementById('f_category')?.value || '';
+  const fSearch = (document.getElementById('f_search')?.value || '').toLowerCase();
+
+  if (fStatus) data = data.filter(c => c.status === fStatus);
+  if (fPriority) data = data.filter(c => c.priority === fPriority);
+  if (fCat) data = data.filter(c => c.category === fCat);
+  if (fSearch) data = data.filter(c =>
+    c.id.toLowerCase().includes(fSearch) ||
+    c.location.toLowerCase().includes(fSearch) ||
+    c.userName.toLowerCase().includes(fSearch) ||
+    c.description.toLowerCase().includes(fSearch)
+  );
+
+  document.getElementById('allCount').textContent = `${data.length} complaints found`;
+  document.getElementById('f_count').textContent = `${data.length} results`;
+
+  document.getElementById('allTbody').innerHTML = data.length ? data.map(c => `
+    <tr id="row_${c.id}">
+      <td><code class="cid">${c.id}</code></td>
+      <td style="font-size:0.82rem">${c.category}</td>
+      <td style="max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:0.8rem;color:var(--text-muted)">${c.location}</td>
+      <td style="font-size:0.82rem">${c.userName}</td>
+      <td>${SWS.priorityBadge(c.priority)}</td>
+      <td>${SWS.statusBadge(c.status)}</td>
+      <td style="font-size:0.75rem;color:var(--text-muted);white-space:nowrap">${SWS.formatDate(c.createdAt)}</td>
+      <td>
+        <div class="d-flex gap-1 flex-wrap">
+          <button class="act-btn btn-view" onclick="openDetail('${c.id}')"><i class="bi bi-eye"></i></button>
+          ${c.status !== 'Resolved' ? `<button class="act-btn btn-resolve" onclick="quickStatus('${c.id}','Resolved')">✓</button>` : ''}
+          ${c.status === 'Pending' ? `<button class="act-btn btn-progress" onclick="quickStatus('${c.id}','In Progress')">→</button>` : ''}
+          ${c.imageUrl ? `<img src="${c.imageUrl}" class="img-thumb" onclick="viewImg('${c.imageUrl}')">` : ''}
+        </div>
+      </td>
+    </tr>
+  `).join('') : `<tr><td colspan="8"><div class="empty-state"><i class="bi bi-search"></i><p>No complaints match your filters</p></div></td></tr>`;
+}
+
+// ---- STATUS PAGES ----
+function renderStatusPage(status) {
+  const keyMap = { 'Pending': 'pending', 'In Progress': 'inprogress', 'Resolved': 'resolved' };
+  const countIds = { 'Pending': 'pendingCount', 'In Progress': 'progressCount', 'Resolved': 'resolvedCount' };
+  const tbodyIds = { 'Pending': 'pendingTbody', 'In Progress': 'inprogressTbody', 'Resolved': 'resolvedTbody' };
+  const data = SWS.getComplaints().filter(c => c.status === status);
+
+  const countEl = document.getElementById(countIds[status]);
+  if (countEl) countEl.textContent = data.length;
+  const tbody = document.getElementById(tbodyIds[status]);
+  if (!tbody) return;
+
+  tbody.innerHTML = data.length ? data.map(c => `
+    <tr id="row_${c.id}">
+      <td><code class="cid">${c.id}</code></td>
+      <td style="font-size:0.82rem">${c.category}</td>
+      <td style="max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:0.8rem;color:var(--text-muted)">${c.location}</td>
+      <td style="font-size:0.82rem">${c.userName}</td>
+      <td>${SWS.priorityBadge(c.priority)}</td>
+      <td style="font-size:0.75rem;color:var(--text-muted);white-space:nowrap">${SWS.formatDate(c.updatedAt)}</td>
+      <td>
+        <div class="d-flex gap-1 flex-wrap">
+          <button class="act-btn btn-view" onclick="openDetail('${c.id}')"><i class="bi bi-eye"></i></button>
+          ${status !== 'Resolved' ? `<button class="act-btn btn-resolve" onclick="quickStatus('${c.id}','Resolved')">✓ Resolve</button>` : ''}
+          ${status === 'Pending' ? `<button class="act-btn btn-progress" onclick="quickStatus('${c.id}','In Progress')">→ Progress</button>` : ''}
+          ${status === 'Resolved' ? `<button class="act-btn btn-pending" onclick="quickStatus('${c.id}','Pending')">↩ Reopen</button>` : ''}
+          ${c.imageUrl ? `<img src="${c.imageUrl}" class="img-thumb" onclick="viewImg('${c.imageUrl}')">` : ''}
+        </div>
+      </td>
+    </tr>
+  `).join('') : `<tr><td colspan="7"><div class="empty-state"><i class="bi bi-inbox"></i><p>No ${status.toLowerCase()} complaints</p></div></td></tr>`;
+}
+
+// ---- USERS ----
+function renderUsers() {
+  const users = SWS.getAllUsers();
+  const complaints = SWS.getComplaints();
+  document.getElementById('userCount').textContent = `${users.length} total users`;
+
+  const colors = ['#1a7a3c','#0d6efd','#6f42c1','#fd7e14','#20c997','#e83e8c','#0dcaf0'];
+  document.getElementById('usersTbody').innerHTML = users.map((u, i) => {
+    const initials = u.name.split(' ').map(n=>n[0]).join('').substring(0,2).toUpperCase();
+    const count = complaints.filter(c => c.userId === u.id).length;
+    const color = colors[i % colors.length];
+    return `
+      <tr>
+        <td>
+          <div class="d-flex align-items-center gap-2">
+            <div class="user-avatar" style="background:${color}">${initials}</div>
+            <span style="font-weight:500;font-size:0.88rem">${u.name}</span>
+          </div>
+        </td>
+        <td style="font-size:0.82rem;color:var(--text-muted)">${u.email}</td>
+        <td style="font-size:0.82rem;color:var(--text-muted)">${u.phone || '–'}</td>
+        <td>
+          <span class="badge ${u.role === 'admin' ? 'bg-danger' : 'bg-secondary'}">${u.role}</span>
+        </td>
+        <td style="font-size:0.78rem;color:var(--text-muted);white-space:nowrap">${SWS.formatDate(u.createdAt)}</td>
+        <td><span class="badge bg-light text-dark border">${count}</span></td>
+        <td>
+          <div class="d-flex gap-1">
+            ${u.id !== 'ADMIN001' ? `<button class="act-btn btn-del" onclick="deleteUser('${u.id}')"><i class="bi bi-trash"></i></button>` : '<span class="text-muted small">–</span>'}
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+// ---- ANALYTICS ----
+function renderAnalytics() {
+  const s = SWS.getStats();
+
+  document.getElementById('analyticsMetrics').innerHTML = `
+    <div class="metric-tile"><div><h3>${s.resolutionRate}%</h3><p>Resolution Rate</p></div><i class="bi bi-graph-up-arrow tile-icon" style="color:var(--green)"></i></div>
+    <div class="metric-tile amber"><div><h3 style="color:#d4920a">${s.byPriority.High}</h3><p>High Priority</p></div><i class="bi bi-exclamation-triangle tile-icon" style="color:var(--accent)"></i></div>
+    <div class="metric-tile purple"><div><h3 style="color:#6f42c1">${s.totalUsers}</h3><p>Total Users</p></div><i class="bi bi-people tile-icon" style="color:#6f42c1"></i></div>
+    <div class="metric-tile blue"><div><h3 style="color:#0d6efd">${s.total}</h3><p>Total Filed</p></div><i class="bi bi-clipboard tile-icon" style="color:#0d6efd"></i></div>
+  `;
+
+  // Category breakdown
+  const cats = Object.entries(s.byCategory).sort((a,b) => b[1]-a[1]);
+  const maxC = cats[0]?.[1] || 1;
+  const catColors = ['#1a7a3c','#0d6efd','#fd7e14','#e83e8c','#20c997','#6f42c1','#ffc107','#0dcaf0'];
+  document.getElementById('catBreakdown').innerHTML = cats.map(([cat, count], i) => `
+    <div class="mb-3">
+      <div class="d-flex justify-content-between mb-1">
+        <small style="font-size:0.82rem;font-weight:500">${cat}</small>
+        <small class="fw-bold">${count}</small>
+      </div>
+      <div class="prog-bar-wrap">
+        <div class="prog-bar-fill" style="width:${Math.round((count/maxC)*100)}%;background:${catColors[i % catColors.length]}"></div>
+      </div>
+    </div>
+  `).join('') || '<p class="text-muted small">No data</p>';
+
+  // Resolution gauge
+  const pct = s.resolutionRate;
+  document.getElementById('resolutionGauge').innerHTML = `
+    <div class="text-center mb-3">
+      <div style="font-family:Syne;font-size:3rem;font-weight:800;color:${pct >= 60 ? '#198754' : pct >= 30 ? '#ffc107' : '#dc3545'}">${pct}%</div>
+      <div style="font-size:0.85rem;color:var(--text-muted)">${s.resolved} of ${s.total} resolved</div>
+    </div>
+    <div class="prog-bar-wrap" style="height:14px">
+      <div class="prog-bar-fill" style="width:${pct}%;height:100%;background:${pct >= 60 ? '#198754' : pct >= 30 ? '#ffc107' : '#dc3545'}"></div>
+    </div>
+  `;
+
+  document.getElementById('priorityDetails').innerHTML = `
+    <div class="d-flex gap-3 justify-content-around text-center mt-3">
+      <div><div style="font-size:1.5rem;font-weight:800;color:#dc3545;font-family:Syne">${s.byPriority.High}</div><div style="font-size:0.75rem;color:var(--text-muted)">High</div></div>
+      <div><div style="font-size:1.5rem;font-weight:800;color:#ffc107;font-family:Syne">${s.byPriority.Medium}</div><div style="font-size:0.75rem;color:var(--text-muted)">Medium</div></div>
+      <div><div style="font-size:1.5rem;font-weight:800;color:#6c757d;font-family:Syne">${s.byPriority.Low}</div><div style="font-size:0.75rem;color:var(--text-muted)">Low</div></div>
+    </div>
+  `;
+
+  // Weekly
+  const maxW = Math.max(...s.weeklyData.map(d => d.count), 1);
+  document.getElementById('analyticsWeekly').innerHTML = s.weeklyData.map(d => `
+    <div class="bar-col">
+      <div class="bar-val">${d.count}</div>
+      <div class="bar-fill ${d.count===0?'zero':''}" style="height:${Math.max((d.count/maxW)*100,4)}px"></div>
+      <div class="bar-label">${d.label}</div>
+    </div>
+  `).join('');
+}
+
+// ---- ANNOUNCEMENTS ----
+function renderAnnouncements() {
+  const anns = SWS.getAnnouncements();
+  const el = document.getElementById('annList');
+  el.innerHTML = anns.length ? anns.map(a => `
+    <div class="ann-card" id="ann_${a.id}">
+      <div>
+        <h6>${a.title}</h6>
+        <p>${a.body}</p>
+        <small style="color:var(--text-muted);font-size:0.75rem">${SWS.timeAgo(a.createdAt)}</small>
+      </div>
+      <button class="act-btn btn-del flex-shrink-0" onclick="deleteAnn('${a.id}')"><i class="bi bi-trash"></i></button>
+    </div>
+  `).join('') : '<p class="text-muted">No announcements yet.</p>';
+}
+
+function postAnnouncement() {
+  const title = document.getElementById('annTitle').value.trim();
+  const body = document.getElementById('annBody').value.trim();
+  const alertEl = document.getElementById('annAlert');
+  if (!title || !body) {
+    alertEl.innerHTML = '<div class="alert alert-warning py-2 small">Please fill in both fields.</div>';
+    return;
+  }
+  SWS.saveAnnouncement(title, body);
+  document.getElementById('annTitle').value = '';
+  document.getElementById('annBody').value = '';
+  alertEl.innerHTML = '<div class="alert alert-success py-2 small">✓ Announcement posted!</div>';
+  setTimeout(() => alertEl.innerHTML = '', 3000);
+  renderAnnouncements();
+  toast('Announcement posted successfully');
+  addActivity(`New announcement: "${title}"`, '#6f42c1');
+}
+
+function deleteAnn(id) {
+  SWS.deleteAnnouncement(id);
+  document.getElementById('ann_' + id)?.remove();
+  toast('Announcement deleted', 'info');
+}
+
+// ---- SETTINGS ----
+function renderSettings() {
+  const used = JSON.stringify(localStorage).length;
+  document.getElementById('storageSize').textContent = (used / 1024).toFixed(1) + ' KB';
+}
+
+function saveSettings() {
+  toast('Settings saved successfully');
+}
+
+function clearResolved() {
+  if (!confirm('Remove all resolved user-submitted complaints? (Default data not affected)')) return;
+  const stored = JSON.parse(localStorage.getItem('sws_complaints') || '[]').filter(c => c.status !== 'Resolved');
+  localStorage.setItem('sws_complaints', JSON.stringify(stored));
+  toast('Resolved complaints cleared', 'warning');
+  addActivity('Admin cleared resolved complaints', '#fd7e14');
+  refreshAll();
+}
+
+function resetData() {
+  if (!confirm('Reset ALL user-submitted data? This cannot be undone.')) return;
+  localStorage.removeItem('sws_complaints');
+  localStorage.removeItem('sws_overrides');
+  toast('Data reset complete', 'warning');
+  addActivity('Admin reset all complaint data', '#dc3545');
+  refreshAll();
+}
+
+// ---- QUICK STATUS UPDATE ----
+function quickStatus(id, status) {
+  SWS.updateComplaintStatus(id, status);
+  const labels = { 'Resolved': '✓ Resolved', 'In Progress': '→ Moved to In Progress', 'Pending': '↩ Reopened' };
+  toast(`${id}: ${labels[status] || status}`);
+  addActivity(`Complaint ${id} marked as <strong>${status}</strong>`, status === 'Resolved' ? '#198754' : status === 'In Progress' ? '#0d6efd' : '#ffc107');
+  refreshAll();
+}
+
+// ---- DETAIL MODAL ----
+function openDetail(id) {
+  const c = SWS.getComplaintById(id);
+  if (!c) return;
+  currentDetailId = id;
+  document.getElementById('modalCid').textContent = c.id;
+  document.getElementById('modalDate').textContent = 'Filed ' + SWS.formatDate(c.createdAt);
+  document.getElementById('modalStatus').innerHTML = SWS.statusBadge(c.status);
+  document.getElementById('modalCategory').textContent = c.category;
+  document.getElementById('modalPriority').innerHTML = SWS.priorityBadge(c.priority);
+  document.getElementById('modalLocation').textContent = c.location;
+  document.getElementById('modalReporter').textContent = c.userName;
+  document.getElementById('modalUpdated').textContent = SWS.timeAgo(c.updatedAt);
+  document.getElementById('modalDesc').textContent = c.description;
+  const thumb = document.getElementById('modalThumb');
+  if (c.imageUrl) { thumb.src = c.imageUrl; thumb.style.display = 'block'; } else { thumb.style.display = 'none'; }
+  document.getElementById('modalNote').value = c.adminNote || '';
+  const btns = document.getElementById('modalActionBtns');
+  btns.innerHTML = '';
+  if (c.status !== 'Resolved') {
+    const b1 = document.createElement('button');
+    b1.className = 'act-btn btn-resolve'; b1.innerHTML = '✓ Mark Resolved';
+    b1.onclick = () => applyDetailStatus('Resolved'); btns.appendChild(b1);
+  }
+  if (c.status === 'Pending') {
+    const b2 = document.createElement('button');
+    b2.className = 'act-btn btn-progress'; b2.innerHTML = '→ In Progress';
+    b2.onclick = () => applyDetailStatus('In Progress'); btns.appendChild(b2);
+  }
+  if (c.status !== 'Pending') {
+    const b3 = document.createElement('button');
+    b3.className = 'act-btn btn-pending'; b3.innerHTML = '↩ Reopen';
+    b3.onclick = () => applyDetailStatus('Pending'); btns.appendChild(b3);
+  }
+  new bootstrap.Modal(document.getElementById('detailModal')).show();
+}
+
+function applyDetailStatus(status) {
+  if (!currentDetailId) return;
+  const note = document.getElementById('modalNote').value;
+  SWS.updateComplaintStatus(currentDetailId, status, note);
+  toast(`${currentDetailId}: Marked as ${status}`);
+  addActivity(`Complaint ${currentDetailId} → <strong>${status}</strong>`, status === 'Resolved' ? '#198754' : '#0d6efd');
+  bootstrap.Modal.getInstance(document.getElementById('detailModal'))?.hide();
+  refreshAll();
+}
+
+// ---- USER DELETE ----
+function deleteUser(id) {
+  if (!confirm('Delete this user? Their complaints will remain.')) return;
+  SWS.deleteUser(id);
+  toast('User deleted', 'warning');
+  renderUsers();
+}
+
+// ---- IMAGE MODAL ----
+function viewImg(url) {
+  document.getElementById('modalImg').src = url;
+  new bootstrap.Modal(document.getElementById('imgModal')).show();
+}
+
+// ---- EXPORT CSV ----
+function exportCSV() {
+  const data = SWS.getComplaints();
+  const headers = ['ID','Category','Location','Reporter','Priority','Status','Filed','Updated'];
+  const rows = data.map(c => [c.id, c.category, `"${c.location}"`, c.userName, c.priority, c.status, SWS.formatDate(c.createdAt), SWS.formatDate(c.updatedAt)]);
+  const csv = [headers, ...rows].map(r => r.join(',')).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = 'sws_complaints.csv'; a.click();
+  toast('CSV exported successfully');
+}
+
+// ---- REFRESH ALL ----
+function refreshAll() {
+  updateBadges();
+  if (currentPage === 'dashboard') renderDashboard();
+  if (currentPage === 'all') renderAll();
+  if (currentPage === 'pending') renderStatusPage('Pending');
+  if (currentPage === 'inprogress') renderStatusPage('In Progress');
+  if (currentPage === 'resolved') renderStatusPage('Resolved');
+  if (currentPage === 'users') renderUsers();
+  if (currentPage === 'analytics') renderAnalytics();
+}
+
+// ---- REAL-TIME SYNC ----
+window.addEventListener('sws_update', (e) => {
+  const { type, data } = e.detail || {};
+  if (!type) return;
+  if (!document.getElementById('toggle_live')?.checked) return;
+
+  if (type === 'complaint_submitted') {
+    addActivity(`New complaint submitted: <strong>${data?.id}</strong> — ${data?.category} at ${data?.location?.substring(0, 30)}`, '#22c55e');
+    toast(`🆕 New complaint: ${data?.id} — ${data?.category}`, 'info');
+    updateBadges();
+    if (currentPage === 'dashboard') renderDashboard();
+    if (currentPage === 'all') renderAll();
+    if (currentPage === 'pending') renderStatusPage('Pending');
+
+    // Highlight new row
+    setTimeout(() => {
+      const row = document.getElementById('row_' + data?.id);
+      if (row) { row.classList.add('new-row'); setTimeout(() => row.classList.remove('new-row'), 2500); }
+    }, 100);
+  }
+
+  if (type === 'status_updated') {
+    addActivity(`Status updated: <strong>${data?.id}</strong> → ${data?.status}`, data?.status === 'Resolved' ? '#198754' : data?.status === 'In Progress' ? '#0d6efd' : '#ffc107');
+    updateBadges();
+    refreshAll();
+  }
+
+  if (type === 'user_registered') {
+    addActivity(`New user registered: <strong>${data?.name}</strong>`, '#6f42c1');
+    toast(`👤 New user: ${data?.name}`, 'info');
+    updateBadges();
+    if (currentPage === 'users') renderUsers();
+  }
+
+  if (type === 'announcement_added') {
+    addActivity(`Announcement posted: "${data?.title}"`, '#6f42c1');
+    if (currentPage === 'announcements') renderAnnouncements();
+  }
+});
+
+// Auto-refresh every 30 seconds
+setInterval(() => {
+  if (document.getElementById('toggle_live')?.checked) refreshAll();
+}, 30000);
+
+// ---- INIT ----
+window.addEventListener('load', () => {
+  const user = SWS.getUser();
+  if (user) document.getElementById('topbarUser').textContent = user.name;
+  updateBadges();
+  renderDashboard();
+  addActivity('Admin session started', '#22c55e');
+  // Seed some activity
+  addActivity('System loaded with live data sync', '#6f42c1');
+});
+</script>
+</body>
+</html>
